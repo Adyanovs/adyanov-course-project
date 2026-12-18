@@ -51,4 +51,31 @@ class JournalTest {
         Journal journal = new Journal(directory.resolve("absent-parent").resolve("journal.txt"), clock);
         assertThrows(java.io.IOException.class, () -> journal.add("text"));
     }
+
+    @Test void listWithLimitReturnsLastN() throws Exception {
+        Path file = directory.resolve("journal.txt");
+        Files.write(file, List.of("Первая", "Вторая", "Третья"), StandardCharsets.UTF_8);
+        Journal journal = new Journal(file, clock);
+        assertEquals(List.of("Вторая", "Третья"), journal.list(2));
+    }
+
+    @Test void listWithLimitGreaterThanSizeReturnsAll() throws Exception {
+        Path file = directory.resolve("journal.txt");
+        Files.write(file, List.of("Первая", "Вторая", "Третья"), StandardCharsets.UTF_8);
+        Journal journal = new Journal(file, clock);
+        assertEquals(List.of("Первая", "Вторая", "Третья"), journal.list(5));
+    }
+
+    @Test void listWithLimitOnEmptyOrAbsentJournalReturnsEmpty() throws Exception {
+        Journal journal = new Journal(directory.resolve("missing.txt"), clock);
+        assertTrue(journal.list(5).isEmpty());
+    }
+
+    @Test void listWithInvalidLimitThrows() throws Exception {
+        Path file = directory.resolve("journal.txt");
+        Files.write(file, List.of("Первая"), StandardCharsets.UTF_8);
+        Journal journal = new Journal(file, clock);
+        assertThrows(IllegalArgumentException.class, () -> journal.list(0));
+        assertThrows(IllegalArgumentException.class, () -> journal.list(-1));
+    }
 }

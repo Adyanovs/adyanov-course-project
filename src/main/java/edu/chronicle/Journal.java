@@ -55,11 +55,19 @@ public final class Journal {
     }
 
     public List<String> list() throws IOException {
+        return list(Integer.MAX_VALUE);
+    }
+
+    public List<String> list(int limit) throws IOException {
+        if (limit <= 0) {
+            throw new IllegalArgumentException("Limit must be a positive integer.");
+        }
         if (!Files.exists(file)) {
             return Collections.emptyList();
         }
         List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
-        return Collections.unmodifiableList(lines);
+        int from = Math.max(0, lines.size() - limit);
+        return Collections.unmodifiableList(lines.subList(from, lines.size()));
     }
 
     public List<String> search(LocalDate date) throws IOException {
